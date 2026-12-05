@@ -2455,15 +2455,16 @@
 
       const evHtml = ghost.evidence.map(ev => {
         const isForced = ghost.forced_evidence && ghost.forced_evidence.en === ev.en;
+        const isConfirmed = state.evidenceStates[ev.en] === "confirmed";
         return `
-          <span class="ev-badge ${isForced ? 'forced-badge' : ''}" style="font-size:0.73rem; padding:2px 6px;">
+          <span class="ev-badge ${isConfirmed ? 'confirmed-match' : ''} ${isForced ? 'forced-badge' : ''}" style="font-size:0.73rem; padding:2px 6px;">
             ${getEvidenceIconSvg(ev.en, 13)}
             <span>${escapeHtml(ev[lang])}</span>
             ${isForced ? '🔒' : ''}
           </span>
         `;
       }).join("") + (ghost.id === "the_mimic" ? `
-        <span class="ev-badge forced-badge" style="font-size:0.73rem; padding:2px 6px;">
+        <span class="ev-badge forced-badge ${state.evidenceStates['Ghost Orb'] === 'confirmed' ? 'confirmed-match' : ''}" style="font-size:0.73rem; padding:2px 6px;">
           ${getEvidenceIconSvg("Ghost Orb", 13)}
           <span>${escapeHtml(lang === "pl" ? "Widmowe kule" : "Ghost Orb")}</span>
         </span>` : "");
