@@ -837,6 +837,24 @@
       mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.55) 45%, #000 100%);
     }
 
+    .tele-fill.tele-fill-dashes {
+      border-right: none;
+      background: none;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 50%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 50%, transparent 100%);
+    }
+
+    .tele-fill.tele-fill-dashes::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(50% - 5px);
+      height: 10px;
+      background: repeating-linear-gradient(90deg, #8c231c 0 18px, transparent 18px 30px);
+      opacity: 0.3;
+    }
+
     .tele-fill.tele-fill-chevrons::after {
       content: "";
       position: absolute;
@@ -888,11 +906,6 @@
       font-weight: 700;
       font-size: 0.84rem;
       color: #1d1712;
-    }
-
-    .tele-value-wrap {
-      white-space: normal;
-      text-align: right;
     }
 
     .tele-notes {
@@ -1360,6 +1373,9 @@
         noGhostsMatch: "Żaden duch nie pasuje do obecnych kryteriów dowodów lub wszystkie zostały skreślone!",
         statSpeed: "Prędkość bazowa",
         statLos: "Prędkość LOS (linia wzroku)",
+        losYes: "Przyśpiesza",
+        losNo: "Bez zmian",
+        losDepends: "Zależy",
         statSanity: "Próg psychiki polowania",
         statHuntRec: "Rozpoznanie na polowaniu",
         huntRecYes: "Tak — rozpoznawalny po zachowaniu podczas polowania",
@@ -1409,6 +1425,9 @@
         noGhostsMatch: "No ghosts match the current evidence filters, or all have been crossed out!",
         statSpeed: "Base Speed",
         statLos: "LOS Speed",
+        losYes: "Speeds up",
+        losNo: "No change",
+        losDepends: "Depends",
         statSanity: "Hunt Sanity",
         statHuntRec: "Hunt Recognition",
         huntRecYes: "Yes — recognizable during a hunt",
@@ -1888,8 +1907,28 @@
       if (los === true) {
         return `<span class="tele-fill tele-fill-fade tele-fill-chevrons" style="left:0%; width:100%;"></span>`;
       }
-      if (los === null) return renderTeleHatchHtml(0, 65);
+      if (los === null) return `<span class="tele-fill tele-fill-dashes" style="left:0%; width:100%;"></span>`;
       return "";
+    }
+
+    const GENERIC_LOS_LABELS = new Set([
+      "Przyśpiesza (LOS)", "Speeds up (LOS)",
+      "Nie przyśpiesza LOS", "Does not speed up via LOS",
+      "Nie przyśpiesza (LOS)", "Does not speed up (LOS)"
+    ]);
+
+    function getLosShortLabel(ghost) {
+      const t = UI_STRINGS[state.lang];
+      const los = ghost.line_of_sight_speed.can_speed_up;
+      if (los === true) return t.losYes;
+      if (los === null) return t.losDepends;
+      return t.losNo;
+    }
+
+    function getLosNoteHtml(ghost) {
+      const label = ghost.line_of_sight_speed.label[state.lang];
+      if (GENERIC_LOS_LABELS.has(label)) return "";
+      return `<div class="tele-notes">${formatRichText(label)}</div>`;
     }
 
     function getTarotFlameColorHex(enColor) {
@@ -2359,10 +2398,11 @@
                     <div class="tele-head">
                       ${getStatIconSvg("los_speed", losActive)}
                       <span class="tele-label">${escapeHtml(t.statLos)}</span>
-                      <span class="tele-value tele-value-wrap" style="color:${losActive ? '#8c231c' : '#5c5144'};">
-                        ${escapeHtml(ghost.line_of_sight_speed.label[lang])}
+                      <span class="tele-value" style="color:${ghost.line_of_sight_speed.can_speed_up === true ? '#8c231c' : '#5c5144'};">
+                        ${escapeHtml(getLosShortLabel(ghost))}
                       </span>
                     </div>
+                    ${getLosNoteHtml(ghost)}
                   </div>
                 </div>
 
