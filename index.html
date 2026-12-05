@@ -346,19 +346,6 @@
     }
 
     /* ================= LEWA STRONA: DOWODY ================= */
-    .evidence-legend {
-      font-size: 0.8rem;
-      color: var(--ink-muted);
-      margin-bottom: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      background: rgba(186, 166, 130, 0.24);
-      padding: 6px 10px;
-      border-radius: 4px;
-      border-left: 3px solid var(--ink-muted);
-    }
-
     .evidence-list {
       display: flex;
       flex-direction: column;
@@ -440,17 +427,6 @@
       transform: rotate(-1.2deg);
       border-radius: 2px;
       box-shadow: 0 1px 1px rgba(0,0,0,0.2);
-    }
-
-    /* Podsumowanie znalezionych dowodów na dole lewej strony */
-    .evidence-summary-box {
-      margin-top: 22px;
-      padding: 12px 14px;
-      border: 1px dashed rgba(74, 61, 45, 0.5);
-      border-radius: 5px;
-      background: rgba(214, 196, 162, 0.25);
-      font-size: 0.88rem;
-      color: var(--ink-muted);
     }
 
     /* ================= LEWA STRONA: PRZEKLĘTE PRZEDMIOTY ================= */
@@ -691,19 +667,6 @@
       height: calc(100% + 6px);
       pointer-events: none;
       z-index: 3;
-    }
-
-    .ghost-legend-bar {
-      margin-top: 16px;
-      padding-top: 8px;
-      border-top: 1px dashed rgba(82, 65, 44, 0.35);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 0.78rem;
-      color: var(--ink-muted);
     }
 
     /* ================= PRAWA STRONA: WIDOK SZCZEGÓŁÓW ================= */
@@ -1370,12 +1333,6 @@
         tabDetails: "Szczegóły",
         leftEvidenceTitle: "Dowody",
         clearEvidenceBtn: "Wyczyść dowody",
-        legendUnknown: "Pusty = nieznany",
-        legendConfirmed: "Zaznaczony = potwierdzony",
-        legendRuledOut: "Przekreślony = wykluczony",
-        summaryConfirmed: "Potwierdzone dowody:",
-        summaryRuledOut: "Wykluczone dowody:",
-        summaryNone: "brak",
         leftCursedTitle: "Przeklęte przedmioty",
         cursedMechanics: "Mechanika i działanie",
         cursedHuntTriggers: "Wyzwalacze przeklętego polowania",
@@ -1393,8 +1350,6 @@
         cursedOuijaColAnswer: "Odpowiedź",
         rightListTitle: "Dowody",
         rightListIntro: "Na podstawie dowodów, które znaleźliśmy, wierzymy, że ten duch to:",
-        listHintClick: "Kliknij nazwę: Zakreśl kółkiem → Przekreśl → Wyczyść",
-        listHintHover: "Najedź na ducha, aby podejrzeć statystyki",
         remainingCountLabel: "Pasujących duchów:",
         rightDetailsTitle: "Szczegóły duchów",
         detailsSubtitle: "Wyfiltrowane (niewyszarzone) duchy na podstawie dowodów i skreśleń:",
@@ -1429,12 +1384,6 @@
         tabDetails: "Details",
         leftEvidenceTitle: "Evidence",
         clearEvidenceBtn: "Clear evidence",
-        legendUnknown: "Empty = unknown",
-        legendConfirmed: "Checked = confirmed",
-        legendRuledOut: "Crossed = ruled out",
-        summaryConfirmed: "Confirmed evidence:",
-        summaryRuledOut: "Ruled out evidence:",
-        summaryNone: "none",
         leftCursedTitle: "Cursed Items",
         cursedMechanics: "Mechanics & Behavior",
         cursedHuntTriggers: "Cursed Hunt Triggers",
@@ -1452,8 +1401,6 @@
         cursedOuijaColAnswer: "Answer",
         rightListTitle: "Evidence",
         rightListIntro: "Using the evidence we've found, we believe the ghost is a:",
-        listHintClick: "Click ghost name: Circle → Cross out → Clear",
-        listHintHover: "Hover over any ghost for quick stats",
         remainingCountLabel: "Matching ghosts:",
         rightDetailsTitle: "Ghost Details",
         detailsSubtitle: "Filtered (non-greyed-out) ghosts based on evidence & manual marks:",
@@ -2065,15 +2012,6 @@
       const container = document.getElementById("leftPageContent");
 
       if (state.leftTab === "evidence") {
-        const confirmedList = [];
-        const ruledOutList = [];
-
-        DATA.evidence_catalog.forEach(ev => {
-          const st = state.evidenceStates[ev.en] || "unknown";
-          if (st === "confirmed") confirmedList.push(ev[state.lang]);
-          if (st === "ruled_out") ruledOutList.push(ev[state.lang]);
-        });
-
         const rowsHtml = DATA.evidence_catalog.map(ev => {
           const evState = state.evidenceStates[ev.en] || "unknown";
           const label = escapeHtml(ev[state.lang]);
@@ -2103,19 +2041,8 @@
               </button>
             </div>
 
-            <div class="evidence-legend">
-              <span>☐ ${escapeHtml(t.legendUnknown)}</span>
-              <span>☒ ${escapeHtml(t.legendConfirmed)}</span>
-              <span style="text-decoration:line-through; color:var(--ink-red);">${escapeHtml(t.legendRuledOut)}</span>
-            </div>
-
             <div class="evidence-list">
               ${rowsHtml}
-            </div>
-
-            <div class="evidence-summary-box">
-              <div><strong>${escapeHtml(t.summaryConfirmed)}</strong> ${confirmedList.length ? escapeHtml(confirmedList.join(", ")) : `<em>${escapeHtml(t.summaryNone)}</em>`}</div>
-              <div style="margin-top:4px;"><strong>${escapeHtml(t.summaryRuledOut)}</strong> ${ruledOutList.length ? escapeHtml(ruledOutList.join(", ")) : `<em>${escapeHtml(t.summaryNone)}</em>`}</div>
             </div>
           </div>
         `;
@@ -2338,11 +2265,6 @@
 
             <div class="ghost-grid-3col">
               ${ghostCellsHtml}
-            </div>
-
-            <div class="ghost-legend-bar">
-              <span>✎ ${escapeHtml(t.listHintClick)}</span>
-              <span>👁 ${escapeHtml(t.listHintHover)}</span>
             </div>
           </div>
         `;

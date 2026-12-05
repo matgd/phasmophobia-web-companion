@@ -1127,7 +1127,7 @@
         },
         {
             "id": "the_mimic",
-            "name": { "pl": "The Mimic", "en": "The Mimic" },
+            "name": { "pl": "Mimik", "en": "The Mimic" },
             "forced_evidence": { "pl": "Widmowe kule", "en": "Ghost Orb" },
             "evidence": [
                 { "pl": "Mroźne temperatury", "en": "Freezing Temperatures" },
@@ -1521,7 +1521,7 @@
         },
         {
             "ghost_id": "the_mimic",
-            "name": { "pl": "The Mimic", "en": "The Mimic" },
+            "name": { "pl": "Mimik", "en": "The Mimic" },
             "has_dedicated_test": true,
             "steps": [
                 {
