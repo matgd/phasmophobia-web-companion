@@ -795,20 +795,20 @@
       margin-top: 3px;
     }
 
-    /* 3-kolumnowy pasek telemetrii wizualnej (Speed / LOS / Sanity) */
+    /* Pionowy zestaw pasków telemetrii (Speed / LOS / Sanity) */
     .telemetry-strip {
-      display: grid;
-      grid-template-columns: 1.25fr 0.95fr 1.15fr;
-      gap: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
       margin-bottom: 11px;
     }
 
     .tele-box {
+      position: relative;
+      overflow: hidden;
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 4px;
-      padding: 7px 9px;
+      align-items: center;
+      padding: 7px 10px;
       background: rgba(214, 198, 168, 0.34);
       border-radius: 5px;
       border: 1px solid rgba(99, 82, 58, 0.28);
@@ -816,13 +816,50 @@
       line-height: 1.28;
     }
 
+    .tele-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-right: 3px solid var(--fill-color);
+      background: color-mix(in srgb, var(--fill-color) 30%, transparent);
+      pointer-events: none;
+    }
+
+    .tele-fill.tele-fill-hatch {
+      border-right: none;
+      background: repeating-linear-gradient(45deg, rgba(107, 76, 140, 0.35), rgba(107, 76, 140, 0.35) 4px, rgba(160, 132, 190, 0.35) 4px, rgba(160, 132, 190, 0.35) 8px);
+    }
+
+    .tele-tick {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: var(--ink-main);
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .tele-content {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
     .tele-head {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
 
     .tele-label {
+      flex: 1;
+      min-width: 0;
       font-size: 0.68rem;
       font-weight: 700;
       text-transform: uppercase;
@@ -831,50 +868,21 @@
     }
 
     .tele-value {
+      margin-left: auto;
+      white-space: nowrap;
       font-weight: 700;
       font-size: 0.84rem;
       color: #1d1712;
     }
 
-    /* Wizualny pasek prędkości względem 1.7 m/s */
-    .speed-gauge-track {
-      position: relative;
-      height: 7px;
-      background: rgba(74, 61, 45, 0.18);
-      border-radius: 4px;
-      margin-top: 3px;
-      overflow: visible;
+    .tele-value-wrap {
+      white-space: normal;
+      text-align: right;
     }
 
-    .speed-gauge-fill {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      border-radius: 4px;
-    }
-
-    .speed-gauge-std-tick {
-      position: absolute;
-      top: -2px;
-      bottom: -2px;
-      left: 50%;
-      width: 2px;
-      background: #221d18;
-      z-index: 2;
-    }
-
-    .sanity-bar-track {
-      position: relative;
-      height: 6px;
-      background: rgba(74, 61, 45, 0.18);
-      border-radius: 4px;
-      margin-top: 3px;
-      overflow: hidden;
-    }
-
-    .sanity-bar-fill {
-      height: 100%;
-      border-radius: 4px;
+    .tele-notes {
+      font-size: 0.75rem;
+      color: #3a3026;
     }
 
     /* Wiersze cech i testów oparte na piktogramach */
@@ -976,22 +984,6 @@
       gap: 4px;
       font-weight: 700;
       color: #2c241d;
-    }
-
-    .mode-toggle-mini {
-      font-family: 'Special Elite', cursive;
-      font-size: 0.76rem;
-      padding: 3px 8px;
-      border-radius: 4px;
-      border: 1px solid rgba(72, 58, 41, 0.5);
-      background: rgba(255, 250, 240, 0.65);
-      color: #221d18;
-      cursor: pointer;
-    }
-
-    .mode-toggle-mini:hover {
-      background: #221d18;
-      color: #efe5cf;
     }
 
     /* Wizualne pigułki w Przeklętych Przedmiotach */
@@ -1128,9 +1120,6 @@
       }
       .ghost-grid-3col {
         grid-template-columns: repeat(2, 1fr);
-      }
-      .telemetry-strip {
-        grid-template-columns: 1fr;
       }
     }
 
@@ -1363,8 +1352,6 @@
         forcedEvidenceTag: "WYMUSZONY",
         mimicOrbNote: "Umiejętność",
         huntIdBadge: "Rozpoznawalny na polowaniu",
-        compactModeBtn: "Tryb skrótowy (ikony)",
-        fullModeBtn: "Pełne opisy",
         legendSpeedIcon: "Prędkość (bez LOS)",
         legendLosIcon: "Przyśpiesza (LOS)",
         legendNoLosIcon: "Brak LOS",
@@ -1414,8 +1401,6 @@
         forcedEvidenceTag: "FORCED",
         mimicOrbNote: "Ability",
         huntIdBadge: "Hunt ID",
-        compactModeBtn: "Compact (Icons)",
-        fullModeBtn: "Full Text",
         legendSpeedIcon: "Base Speed",
         legendLosIcon: "Speeds up (LOS)",
         legendNoLosIcon: "No LOS boost",
@@ -1439,7 +1424,6 @@
       leftTab: "evidence",      // 'evidence' | 'cursed'
       rightTab: "list",         // 'list' | 'details'
       selectedCursedId: "music_box",
-      compactDetails: true,     // true = zwięzłe punkty z ikonami, false = pełne opisy
       evidenceStates: {},       // klucz: nazwa angielska dowodu -> 'unknown' | 'confirmed' | 'ruled_out'
       ghostManualStates: {}     // klucz: id ducha -> 'normal' | 'circled' | 'crossed'
     };
@@ -1450,7 +1434,6 @@
         leftTab: defaultState.leftTab,
         rightTab: defaultState.rightTab,
         selectedCursedId: defaultState.selectedCursedId,
-        compactDetails: defaultState.compactDetails,
         evidenceStates: {},
         ghostManualStates: {}
       };
@@ -1492,7 +1475,6 @@
           leftTab: parsed.leftTab === "cursed" ? "cursed" : "evidence",
           rightTab: parsed.rightTab === "details" ? "details" : "list",
           selectedCursedId: typeof parsed.selectedCursedId === "string" ? parsed.selectedCursedId : "music_box",
-          compactDetails: typeof parsed.compactDetails === "boolean" ? parsed.compactDetails : true,
           evidenceStates: cleanEvidence,
           ghostManualStates: cleanGhosts
         };
@@ -1818,11 +1800,8 @@
       return getTraitCategoryIcon(fallbackCategory);
     }
 
-    function formatRichText(text, isCompact = false) {
+    function formatRichText(text) {
       let processed = String(text ?? "");
-      if (isCompact && processed.length > 125) {
-        processed = processed.replace(/\s*\([^)]{24,}\)/g, "");
-      }
 
       const tokenRegex = /(\d+(?:[.,]\d+)?\s*(?:m\/s|%|s|min|m)\b|EMF\s*\d|Spirit\s*Box|D\.O\.T\.S\.|\bLOS\b|Tier\s*(?:I{1,3}|\d))/gi;
       let result = "";
@@ -1845,10 +1824,18 @@
       return result;
     }
 
-    // Generuje wizualny pasek prędkości względem standardu 1.7 m/s
+    function renderTeleFillHtml(left, width, color) {
+      return `<span class="tele-fill" style="left:${left}%; width:${width}%; --fill-color:${color};"></span>`;
+    }
+
+    function renderTeleHatchHtml(left, width) {
+      return `<span class="tele-fill tele-fill-hatch" style="left:${left}%; width:${width}%;"></span>`;
+    }
+
+    // Generuje tło-pasek prędkości względem standardu 1.7 m/s
     function renderSpeedGaugeHtml(speedObj) {
       if (speedObj.min_mps === null || speedObj.max_mps === null) {
-        return `<div class="speed-gauge-track"><div class="speed-gauge-fill" style="left:15%; width:70%; background:repeating-linear-gradient(45deg,#6b4c8c,#6b4c8c 4px,#a084be 4px,#a084be 8px);"></div></div>`;
+        return renderTeleHatchHtml(15, 70);
       }
       const toPct = (v) => Math.max(2, Math.min(98, ((v - 0.4) / (3.0 - 0.4)) * 100));
       const minP = toPct(speedObj.min_mps);
@@ -1859,32 +1846,20 @@
       else if (speedObj.min_mps > 1.7) color = "#8c231c";
       else if (speedObj.min_mps !== speedObj.max_mps) color = "#7c3aed";
 
-      const left = minP;
-      const width = Math.max(8, maxP - minP);
-
-      return `
-        <div class="speed-gauge-track" title="1.7 m/s = środek / center">
-          <div class="speed-gauge-std-tick"></div>
-          <div class="speed-gauge-fill" style="left:${left}%; width:${width}%; background:${color};"></div>
-        </div>
-      `;
+      return `<span class="tele-tick"></span>${renderTeleFillHtml(0, Math.max(8, maxP), color)}`;
     }
 
-    // Generuje wizualny pasek progu psychiki
+    // Generuje tło-pasek progu psychiki
     function renderSanityBarHtml(sanityObj) {
       const pct = sanityObj.base_percent;
       if (pct === null) {
-        return `<div class="sanity-bar-track"><div class="sanity-bar-fill" style="width:65%; background:#6b4c8c;"></div></div>`;
+        return renderTeleHatchHtml(0, 65);
       }
       let color = "#9e7416";
       if (pct <= 40) color = "#225432";
       else if (pct >= 60) color = "#8c231c";
 
-      return `
-        <div class="sanity-bar-track">
-          <div class="sanity-bar-fill" style="width:${pct}%; background:${color};"></div>
-        </div>
-      `;
+      return renderTeleFillHtml(0, pct, color);
     }
 
     function getTarotFlameColorHex(enColor) {
@@ -1989,12 +1964,6 @@
       renderRightPage();
     }
 
-    function toggleCompactDetails() {
-      state.compactDetails = !state.compactDetails;
-      saveState();
-      renderRightPage();
-    }
-
     function resetContract() {
       state.evidenceStates = {};
       state.ghostManualStates = {};
@@ -2088,7 +2057,7 @@
               ${mechList.map(m => `
                 <div class="trait-row">
                   <span class="trait-icon-badge">${getContextMechanicIcon(m[lang], "behavior")}</span>
-                  <span>${formatRichText(m[lang], false)}</span>
+                  <span>${formatRichText(m[lang])}</span>
                 </div>
               `).join("")}
             </div>
@@ -2104,7 +2073,7 @@
                 <div class="wish-cat-title">${escapeHtml(cat.label[lang])}</div>
                 ${cat.wishes.map(w => `
                   <div class="wish-item">
-                    <span class="wish-phrase">„${escapeHtml(w.phrase[lang])}”</span> — ${formatRichText(w.effect[lang], false)}
+                    <span class="wish-phrase">„${escapeHtml(w.phrase[lang])}”</span> — ${formatRichText(w.effect[lang])}
                   </div>
                 `).join("")}
               </div>
@@ -2129,7 +2098,7 @@
                     <td><strong>${escapeHtml(c.name[lang])}</strong></td>
                     <td><span class="hl-num">${escapeHtml(c.draw_chance_percent)}%</span></td>
                     <td><span class="flame-dot" style="background:${getTarotFlameColorHex(c.burn_color.en)};"></span>${escapeHtml(c.burn_color[lang])}</td>
-                    <td>${formatRichText(c.effect[lang], false)}</td>
+                    <td>${formatRichText(c.effect[lang])}</td>
                   </tr>
                 `).join("")}
               </tbody>
@@ -2152,7 +2121,7 @@
                   <tr>
                     <td><strong>${escapeHtml(q.prompt[lang])}</strong><br><small style="opacity:0.75;">(${escapeHtml(q.category[lang])})</small></td>
                     <td><span class="hl-num" style="color:#8c231c; background:rgba(140,35,28,0.12);">-${escapeHtml(q.sanity_cost_percent)}%</span></td>
-                    <td>${formatRichText(q.answer[lang], false)}</td>
+                    <td>${formatRichText(q.answer[lang])}</td>
                   </tr>
                 `).join("")}
               </tbody>
@@ -2172,7 +2141,7 @@
                 <span>${escapeHtml(t.cursedHuntTriggers)}</span>
               </div>
               <ul class="cursed-list">
-                ${selectedItem.cursed_hunt_triggers.map(tr => `<li>${formatRichText(tr[lang], false)}</li>`).join("")}
+                ${selectedItem.cursed_hunt_triggers.map(tr => `<li>${formatRichText(tr[lang])}</li>`).join("")}
               </ul>
             </div>
           `;
@@ -2288,7 +2257,6 @@
         const cardsHtml = activeGhosts.map(ghost => {
           const manual = state.ghostManualStates[ghost.id] || "normal";
           const testObj = DATA.ghost_tests.find(gt => gt.ghost_id === ghost.id);
-          const isCompact = state.compactDetails;
 
           const evBadges = ghost.evidence.map(ev => {
             const isConfirmed = state.evidenceStates[ev.en] === "confirmed";
@@ -2345,38 +2313,39 @@
 
               <div class="telemetry-strip">
                 <div class="tele-box">
-                  <div class="tele-head">
-                    ${getStatIconSvg("base_speed")}
-                    <div>
-                      <div class="tele-label">${escapeHtml(t.statSpeed)}</div>
-                      <div class="tele-value">${escapeHtml(ghost.speed.display[lang])}</div>
-                    </div>
-                  </div>
                   ${renderSpeedGaugeHtml(ghost.speed)}
+                  <div class="tele-content">
+                    <div class="tele-head">
+                      ${getStatIconSvg("base_speed")}
+                      <span class="tele-label">${escapeHtml(t.statSpeed)}</span>
+                      <span class="tele-value">${escapeHtml(ghost.speed.display[lang])}</span>
+                    </div>
+                  </div>
                 </div>
 
                 <div class="tele-box">
-                  <div class="tele-head">
-                    ${getStatIconSvg("los_speed", losActive)}
-                    <div>
-                      <div class="tele-label">${escapeHtml(t.statLos)}</div>
-                      <div class="tele-value" style="color:${losActive ? '#8c231c' : '#5c5144'};">
+                  ${losActive === true ? renderTeleFillHtml(0, 100, "#8c231c") : losActive === null ? renderTeleHatchHtml(0, 65) : ""}
+                  <div class="tele-content">
+                    <div class="tele-head">
+                      ${getStatIconSvg("los_speed", losActive)}
+                      <span class="tele-label">${escapeHtml(t.statLos)}</span>
+                      <span class="tele-value tele-value-wrap" style="color:${losActive ? '#8c231c' : '#5c5144'};">
                         ${escapeHtml(ghost.line_of_sight_speed.label[lang])}
-                      </div>
+                      </span>
                     </div>
                   </div>
                 </div>
 
                 <div class="tele-box">
-                  <div class="tele-head">
-                    ${getStatIconSvg("sanity")}
-                    <div>
-                      <div class="tele-label">${escapeHtml(t.statSanity)}</div>
-                      <div class="tele-value">${ghost.hunt_sanity.base_percent !== null ? escapeHtml(ghost.hunt_sanity.base_percent + '%') : '—'}</div>
-                    </div>
-                  </div>
                   ${renderSanityBarHtml(ghost.hunt_sanity)}
-                  <div style="font-size:0.75rem; color:#3a3026;">${formatRichText(ghost.hunt_sanity.notes[lang], false)}</div>
+                  <div class="tele-content">
+                    <div class="tele-head">
+                      ${getStatIconSvg("sanity")}
+                      <span class="tele-label">${escapeHtml(t.statSanity)}</span>
+                      <span class="tele-value">${ghost.hunt_sanity.base_percent !== null ? escapeHtml(ghost.hunt_sanity.base_percent + '%') : '—'}</span>
+                    </div>
+                    <div class="tele-notes">${formatRichText(ghost.hunt_sanity.notes[lang])}</div>
+                  </div>
                 </div>
               </div>
 
@@ -2384,7 +2353,7 @@
                 ${ghost.special_traits.map(tr => `
                   <div class="trait-row">
                     <span class="trait-icon-badge">${getContextMechanicIcon(tr[lang], tr.category)}</span>
-                    <span>${formatRichText(tr[lang], isCompact)}</span>
+                    <span>${formatRichText(tr[lang])}</span>
                   </div>
                 `).join("")}
               </div>
@@ -2401,7 +2370,7 @@
                     ${testObj.steps.map(step => `
                       <div class="test-step-row">
                         <span style="flex-shrink:0; margin-top:2px;">${getContextMechanicIcon(step[lang], "evidence")}</span>
-                        <span>${formatRichText(step[lang], isCompact)}</span>
+                        <span>${formatRichText(step[lang])}</span>
                       </div>
                     `).join("")}
                   </div>
@@ -2426,9 +2395,6 @@
                 <span class="icon-legend-item">${getStatIconSvg("los_speed", true)} ${escapeHtml(t.legendLosIcon)}</span>
                 <span class="icon-legend-item">${getStatIconSvg("los_speed", false)} ${escapeHtml(t.legendNoLosIcon)}</span>
               </div>
-              <button type="button" class="mode-toggle-mini" onclick="toggleCompactDetails()">
-                ${escapeHtml(state.compactDetails ? t.fullModeBtn : t.compactModeBtn)}
-              </button>
             </div>
 
             <div class="details-cards-list">
@@ -2492,11 +2458,11 @@
         </div>
         <div class="tooltip-stat" style="margin-bottom:5px;">
           ${getStatIconSvg("sanity")}
-          <span>${formatRichText(ghost.hunt_sanity.notes[lang], false)}</span>
+          <span>${formatRichText(ghost.hunt_sanity.notes[lang])}</span>
         </div>
         <div class="tooltip-trait">
           <span style="flex-shrink:0;">${getContextMechanicIcon(ghost.special_traits[0][lang], ghost.special_traits[0].category)}</span>
-          <span>${formatRichText(ghost.special_traits[0][lang], true)}</span>
+          <span>${formatRichText(ghost.special_traits[0][lang])}</span>
         </div>
       `;
 
