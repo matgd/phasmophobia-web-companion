@@ -830,6 +830,21 @@
       background: repeating-linear-gradient(45deg, rgba(107, 76, 140, 0.35), rgba(107, 76, 140, 0.35) 4px, rgba(160, 132, 190, 0.35) 4px, rgba(160, 132, 190, 0.35) 8px);
     }
 
+    .tele-fill.tele-fill-fade {
+      border-right: none;
+      background: none;
+      -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.55) 45%, #000 100%);
+      mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.55) 45%, #000 100%);
+    }
+
+    .tele-fill.tele-fill-chevrons::after {
+      content: "";
+      position: absolute;
+      inset: -14px 0;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='24' viewBox='0 0 28 24' preserveAspectRatio='none'%3E%3Cpath d='M6 0 L22 12 L6 24' fill='none' stroke='%238c231c' stroke-width='8' stroke-linecap='butt' stroke-linejoin='miter'/%3E%3C/svg%3E") repeat-x left top / 28px 100%;
+      opacity: 0.3;
+    }
+
     .tele-tick {
       position: absolute;
       top: 0;
@@ -1832,11 +1847,8 @@
       return `<span class="tele-fill tele-fill-hatch" style="left:${left}%; width:${width}%;"></span>`;
     }
 
-    // Generuje tło-pasek prędkości względem standardu 1.7 m/s
-    function renderSpeedGaugeHtml(speedObj) {
-      if (speedObj.min_mps === null || speedObj.max_mps === null) {
-        return renderTeleHatchHtml(15, 70);
-      }
+    function getSpeedBarMetrics(speedObj) {
+      if (speedObj.min_mps === null || speedObj.max_mps === null) return null;
       const toPct = (v) => Math.max(2, Math.min(98, ((v - 0.4) / (3.0 - 0.4)) * 100));
       const minP = toPct(speedObj.min_mps);
       const maxP = toPct(speedObj.max_mps);
@@ -1846,6 +1858,15 @@
       else if (speedObj.min_mps > 1.7) color = "#8c231c";
       else if (speedObj.min_mps !== speedObj.max_mps) color = "#7c3aed";
 
+      return { minP, maxP, color };
+    }
+
+    // Generuje tło-pasek prędkości względem standardu 1.7 m/s
+    function renderSpeedGaugeHtml(speedObj) {
+      if (speedObj.min_mps === null || speedObj.max_mps === null) {
+        return renderTeleHatchHtml(15, 70);
+      }
+      const { maxP, color } = getSpeedBarMetrics(speedObj);
       return `<span class="tele-tick"></span>${renderTeleFillHtml(0, Math.max(8, maxP), color)}`;
     }
 
@@ -1860,6 +1881,15 @@
       else if (pct >= 60) color = "#8c231c";
 
       return renderTeleFillHtml(0, pct, color);
+    }
+
+    function renderLosGaugeHtml(ghost) {
+      const los = ghost.line_of_sight_speed.can_speed_up;
+      if (los === true) {
+        return `<span class="tele-fill tele-fill-fade tele-fill-chevrons" style="left:0%; width:100%;"></span>`;
+      }
+      if (los === null) return renderTeleHatchHtml(0, 65);
+      return "";
     }
 
     function getTarotFlameColorHex(enColor) {
@@ -2324,7 +2354,7 @@
                 </div>
 
                 <div class="tele-box">
-                  ${losActive === true ? renderTeleFillHtml(0, 100, "#8c231c") : losActive === null ? renderTeleHatchHtml(0, 65) : ""}
+                  ${renderLosGaugeHtml(ghost)}
                   <div class="tele-content">
                     <div class="tele-head">
                       ${getStatIconSvg("los_speed", losActive)}
