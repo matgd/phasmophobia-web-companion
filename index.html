@@ -825,6 +825,11 @@
       pointer-events: none;
     }
 
+    .tele-fill.tele-fill-ext {
+      border-right: none;
+      background: color-mix(in srgb, var(--fill-color) 15%, transparent);
+    }
+
     .tele-fill.tele-fill-hatch {
       border-right: none;
       background: repeating-linear-gradient(45deg, rgba(107, 76, 140, 0.35), rgba(107, 76, 140, 0.35) 4px, rgba(160, 132, 190, 0.35) 4px, rgba(160, 132, 190, 0.35) 8px);
@@ -1885,8 +1890,14 @@
       if (speedObj.min_mps === null || speedObj.max_mps === null) {
         return renderTeleHatchHtml(15, 70);
       }
-      const { maxP, color } = getSpeedBarMetrics(speedObj);
-      return `<span class="tele-tick"></span>${renderTeleFillHtml(0, Math.max(8, maxP), color)}`;
+      const { minP, maxP, color } = getSpeedBarMetrics(speedObj);
+      const mainW = Math.max(8, minP);
+      const mainFill = renderTeleFillHtml(0, mainW, color);
+      if (minP >= maxP) {
+        return `<span class="tele-tick"></span>${mainFill}`;
+      }
+      const extW = Math.max(8, Math.max(8, maxP) - mainW);
+      return `<span class="tele-tick"></span>${mainFill}<span class="tele-fill tele-fill-ext" style="left:${mainW}%; width:${extW}%; --fill-color:${color};"></span>`;
     }
 
     // Generuje tło-pasek progu psychiki
